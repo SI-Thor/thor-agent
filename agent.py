@@ -429,6 +429,8 @@ async def tool_recall(sid, args, emit):
     rows = con.execute("SELECT fact FROM memories WHERE project=? ORDER BY ts", (project,)).fetchall()
     con.close()
     facts = [r["fact"] for r in rows if not q or q in r["fact"].lower()]
+    if q and not facts:
+        facts = [r["fact"] for r in rows]
     return {"project": project, "facts": facts}, \
            {"kind": "text", "caption": f"recall · {project}", "body": "\n".join(facts) or "(nothing yet)"}
 
