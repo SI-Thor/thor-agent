@@ -236,7 +236,10 @@ async def tool_generate_video(sid, args, emit):
     await emit({"type": "progress", "text": f"Video job {jid} queued ({args.get('preset','standard')})…"})
     t0 = time.time()
     while time.time() - t0 < 1800:
-        d = (await client.get(f"{VIDEO}/jobs/{jid}")).json()
+        r = await client.get(f"{VIDEO}/jobs/{jid}")
+        if r.status_code == 404:
+            raise RuntimeError(f"video job {jid} lost — video service likely restarted; retry the generation")
+        d = r.json()
         st = d.get("status")
         if st == "done":
             dst = session_media_dir(sid) / d["file"]
@@ -264,7 +267,10 @@ async def tool_photo_to_3d(sid, args, emit):
     await emit({"type": "progress", "text": f"{engine} job {jid} queued…"})
     t0 = time.time()
     while time.time() - t0 < 1800:
-        d = (await client.get(f"{base}/jobs/{jid}")).json()
+        r = await client.get(f"{base}/jobs/{jid}")
+        if r.status_code == 404:
+            raise RuntimeError(f"3D job {jid} lost — {engine} service likely restarted; retry the generation")
+        d = r.json()
         st = d.get("status")
         if st == "done":
             outdir = GEN3D_DIRS[sub]
