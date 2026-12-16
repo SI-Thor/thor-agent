@@ -1,0 +1,15 @@
+[Unit]
+Description=Thor Agent — Forge, resident session agent
+After=network.target
+
+[Service]
+Type=simple
+User=caseydigennaro
+WorkingDirectory=/home/caseydigennaro/thor-agent
+EnvironmentFile=/etc/thor-agent/agent.env
+ExecStart=/home/caseydigennaro/thor-portal/.venv/bin/python agent.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
