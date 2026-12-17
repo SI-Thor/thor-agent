@@ -221,7 +221,8 @@ async def tool_generate_image(sid, args, emit):
     shutil.copy(COMFY_OUT / fname, dst)
     url = register_media(sid, dst, "image", {"model": model, "prompt": args["prompt"], "seed": seed})
     return ({"file": fname, "url": url, "model": model, "seconds": secs},
-            {"kind": "image", "url": url, "caption": f"{model} · seed {seed} · {secs}s", "file": fname})
+            {"kind": "image", "url": url, "caption": f"{model} · seed {seed} · {secs}s", "file": fname,
+             "prompt": args["prompt"], "seed": seed, "model": model})
 
 async def tool_generate_video(sid, args, emit):
     presets = {"quick": (640, 368, 25, 24), "standard": (832, 480, 49, 24), "long": (832, 480, 81, 24)}
@@ -246,7 +247,8 @@ async def tool_generate_video(sid, args, emit):
             shutil.copy(VIDEO_OUT / d["file"], dst)
             url = register_media(sid, dst, "video", {"prompt": args["prompt"]})
             return ({"file": d["file"], "url": url, "gen_s": d.get("gen_s"), "frames": d.get("frames")},
-                    {"kind": "video", "url": url, "caption": f"Wan2.2 {w}×{h} · {d.get('frames')}f · gen {d.get('gen_s')}s", "file": d["file"]})
+                    {"kind": "video", "url": url, "caption": f"Wan2.2 {w}×{h} · {d.get('frames')}f · gen {d.get('gen_s')}s", "file": d["file"],
+                     "prompt": args["prompt"], "seed": int(args.get("seed", 4242)), "model": "wan2.2-ti2v-5b"})
         if st == "failed":
             raise RuntimeError(f"video job failed: {str(d)[:300]}")
         await emit({"type": "progress", "text": f"Video {st}… {int(time.time()-t0)}s"})
@@ -291,6 +293,8 @@ async def tool_photo_to_3d(sid, args, emit):
                 if k in d:
                     result[k] = d[k]; card[k] = d[k]
             card["caption"] = f"{engine} · {result.get('faces','?')} faces · gen {d.get('gen_s','?')}s"
+            card["seed"] = payload["seed"]; card["model"] = engine
+            card["prompt"] = None  # image-conditioned; the source image is the prompt
             return result, card
         if st == "failed":
             raise RuntimeError(f"3D job failed: {str(d)[:300]}")
